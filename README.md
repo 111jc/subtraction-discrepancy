@@ -1,5 +1,7 @@
 # 累积减法博弈中平局规则所致收益差的精确上界
 
+复现包 v1.0.0 已在 Zenodo 归档，版本 DOI 为 `10.5281/zenodo.24741942`。[Zenodo 归档](https://doi.org/10.5281/zenodo.24741942) · [GitHub Release](https://github.com/111jc/subtraction-discrepancy/releases/tag/v1.0.0)
+
 [中文阅读稿](paper/zh.pdf) · [英文阅读稿](paper/en.pdf) · [本次运行日志](review/run.log)
 
 对任何非空正整数动作集 S，每个玩家的收益差至多为 min S−gcd S，并给出可达族和加法三元组首次分歧的参数范围。
