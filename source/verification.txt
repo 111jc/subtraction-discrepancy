@@ -1,0 +1,82 @@
+Payoff discrepancies in cumulative subtraction games. Audit of version 1.1.
+Checked (Asia/Shanghai): 2026-12-02T01:37:35+08:00
+Fresh working directory, no cached project build. Six Lean sources copied.
+
+$ lean --version
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+exit code 0
+
+$ lake build
+✔ [2/8] Built Discrepancy
+✔ [3/8] Built Scoring
+✔ [4/8] Built Additive
+✔ [5/8] Built Results
+✔ [6/8] Built ArbitraryMoves
+ℹ [7/8] Built Audit
+info: .\.\.\.\Audit.lean:6:0: 'Subtraction.range_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:7:0: 'Subtraction.residue_width' depends on axioms: [propext, Quot.sound]
+info: .\.\.\.\Audit.lean:8:0: 'Subtraction.lattice_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:9:0: 'Subtraction.evaluate_outcome' depends on axioms: [propext, Quot.sound]
+info: .\.\.\.\Audit.lean:10:0: 'Subtraction.strip_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:11:0: 'Subtraction.no_earlier' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:12:0: 'Subtraction.integer_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:13:0: 'Subtraction.first_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:14:0: 'Subtraction.return_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:15:0: 'Subtraction.band_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:16:0: 'Subtraction.attains' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:17:0: 'Subtraction.witness_gcd' depends on axioms: [propext, Quot.sound]
+info: .\.\.\.\Audit.lean:18:0: 'Subtraction.exact_max_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:19:0: 'Subtraction.zero_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:20:0: 'Subtraction.sharp_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:21:0: 'Subtraction.finite_restriction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:22:0: 'Subtraction.set_evaluate_outcome' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:23:0: 'Subtraction.any_set_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:24:0: 'Subtraction.conjecture17' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:25:0: 'Subtraction.finite_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:26:0: 'Subtraction.set_minimax_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: .\.\.\.\Audit.lean:27:0: 'Subtraction.set_zero_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully.
+exit code 0
+
+$ lake env lean --trust=0 -DwarningAsError=true Audit.lean
+'Subtraction.range_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.residue_width' depends on axioms: [propext, Quot.sound]
+'Subtraction.lattice_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.evaluate_outcome' depends on axioms: [propext, Quot.sound]
+'Subtraction.strip_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.no_earlier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.integer_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.first_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.return_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.band_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.attains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.witness_gcd' depends on axioms: [propext, Quot.sound]
+'Subtraction.exact_max_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.zero_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.sharp_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.finite_restriction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.set_evaluate_outcome' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.any_set_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.conjecture17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.finite_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.set_minimax_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Subtraction.set_zero_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit code 0
+
+$ python -E verify.py
+All 4095 nonempty move sets in 1..12, heaps 0..96: 397215 set/heap pairs; four conventions.
+Additive table for 2 <= a <= 40, a < b < 2a: 780 families, 159900 set/heap pairs plus 780 right endpoints; four conventions.
+Example S=(4, 7, 11), h=32: FvF=(18, 14), AvA=(18, 11), zero-sum=7.
+exit code 0
+
+$ python -E check_all_ties.py
+Full outcome correspondence: 528255 move-set/heap pairs, both player identities.
+Direct Cartesian definition checked at 1575 of those roots.
+16338 roots have multiple equilibrium payoffs; largest correspondence has 7.
+S=(4, 7, 11), h=31, FF=(18, 11), AA=(18, 11)
+S=(4, 7, 11), h=32, FF=(18, 14), AA=(18, 11)
+S=(4, 7, 11), h=33, FF=(22, 11), AA=(22, 11)
+Endpoint regressions: 10 parameter pairs, 41626 move-set/heap pairs.
+exit code 0
+
+22 endpoints. Standard axiom union: propext, Classical.choice, Quot.sound. No proof placeholders or added axioms in the six Lean source files.

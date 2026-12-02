@@ -1,0 +1,56 @@
+Payoff discrepancies in cumulative subtraction games
+梁家聪 (Jiacong Liang) | manuscript version 1.1 | 2026-12-02
+
+阅读
+
+paper-zh.pdf 是中文稿，paper-en.pdf 是同一成果的英文稿。两份稿件共用定理编号、证明、实例和文献。稿件说明了 Codex 在选题、推导、程序和写作中的作用。
+
+从源码复核
+
+在有 Lean 4.19.0 与 Lake 的环境中，解压后进入包含 lakefile.toml 的目录，依次运行
+
+    lean --version
+    lake build
+    lake env lean --trust=0 -DwarningAsError=true Audit.lean
+    python verify.py
+    python check_all_ties.py
+
+lean-toolchain 固定工具链版本。使用 elan 的系统可从项目目录运行 Lake 以选择该版本。Lean 工程仅使用随工具链附带的标准库。Python 检查只使用标准库，请使用 Python 3.9 或更高版本，并保留默认的断言检查。verification.txt 是本版本在干净目录中实际运行的记录。
+
+定理与文件
+
+Discrepancy.lean    合法行动、可达终局余量、允许任意平局选择的逆向归纳；交叉不等式、局部上界与公约数上界；四种规则的可执行递推及其与模型的一致性。
+Scoring.lean        整数值的零和极大极小递推、保障界和实际余量修正后的分差上界。
+Additive.lean       参数区间的完整收益表，首次分歧及右端重新一致，整数比值、取等构造和固定最大行动数的线性下界。
+Results.lean        取等构造的最大公约数，以及原始三元组上的零和比较取等。
+ArbitraryMoves.lean 固定有限堆下任意动作集与有限截断的双向等价、任意集合的有界性与零和比较。
+Audit.lean          打印各项主要结论所依赖的公理。
+
+引理 1             cross_residue
+定理 2             range_bound、residue_width、lattice_bound、finite_restriction、any_set_bound、conjecture17
+定理 3             strip_correct、no_earlier、first_band、band_gap、return_at
+推论 4             attains、witness_gcd
+推论 5             exact_max_lower 给出指定最大数的下界，lattice_bound 给出上界
+猜想 14 整数分支   unique_of_min_divides、integer_ratio
+定理 6             zero_error、set_minimax_rule、set_zero_error、sharp_zero
+
+形式化覆盖任意参数和堆大小，只在定理 3 的局部表中使用明示的区间条件。格点上界对任意公共正因子成立，所以可取最大公约数。强归纳证明将线性算术子目标交给 omega，生成的证明项由 Lean 内核检查。公理审计的具体输出见 verification.txt。
+
+独立计算
+
+verify.py 按堆大小自底向上计算四种固定规则、所有可达终局余量和零和价值。第一组枚举 1 到 12 的全部非空子集与堆大小 0 到 96。第二组取 2 ≤ a ≤ 40 和 a < b < 2a，核对整个符号表及其右端点。两组有交叠，应分别报告。Python 数据与 Lean 的全称证明可以分别复核。
+
+独立复核脚本 check_all_ties.py 保留每个子局面的全部可实现均衡收益，并按固定的玩家身份计算。它检查 528,255 个动作集与堆大小组合，对其中 1,575 个局面另外逐一展开全部后续选择，并复核额外十组参数的分歧区间端点。两份 Python 程序分别运行，样本有交集。
+
+排版
+
+manuscript.tex 含中英文正文、公式和参考文献。两个入口文件选择语言。使用 Tectonic 的命令为
+
+    tectonic paper-zh.tex
+    tectonic paper-en.tex
+
+也可以用带 fontspec 与 xeCJK 的 XeLaTeX 对每个入口编译两次。字体按可用性依次使用 SimSun、Noto Serif CJK SC 或 FandolSong-Regular。不同排版工具、字体或编译时刻可能使重建的 PDF 字节不同。
+
+版本核对
+
+SHA256SUMS.txt 记录归档内各载荷文件的 SHA-256。解压后，可在支持 sha256sum 的环境运行 sha256sum -c SHA256SUMS.txt。Windows 上可使用 Get-FileHash -Algorithm SHA256 后与清单逐项比对。归档包自身的摘要另存于 ZIP 同目录。

@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\ChineseVersion
+  \newcommand{\Lang}[2]{#2}
+\else
+  \newcommand{\Lang}[2]{#1}
+\fi
+\usepackage{fontspec,xeCJK,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[top=23mm,bottom=24mm,left=26mm,right=26mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage{xcolor,fancyhdr}
+\usepackage[unicode,colorlinks=true]{hyperref}
+\IfFontExistsTF{SimSun}{\setCJKmainfont{SimSun}[AutoFakeBold=1.55,ItalicFont=SimSun]}{
+  \IfFontExistsTF{Noto Serif CJK SC}{\setCJKmainfont{Noto Serif CJK SC}}{\setCJKmainfont{FandolSong-Regular}}}
+\definecolor{inklink}{RGB}{26,78,86}
+\hypersetup{linkcolor=inklink,citecolor=inklink,urlcolor=inklink,
+  pdfauthor={梁家聪 (Jiacong Liang)},pdftitle={\Lang{A sharp bound on tie-breaking discrepancies in cumulative subtraction games}{累积减法博弈中平局规则所致收益差的精确上界}}}
+\renewcommand{\abstractname}{\Lang{Abstract}{摘要}}
+\renewcommand{\refname}{\Lang{References}{参考文献}}
+\renewcommand{\proofname}{\Lang{Proof}{证明}}
+\newtheorem{thm}{\Lang{Theorem}{定理}}
+\newtheorem{cor}[thm]{\Lang{Corollary}{推论}}
+\newtheorem{lem}[thm]{\Lang{Lemma}{引理}}
+\newcommand{\F}{\mathrm F}
+\newcommand{\A}{\mathrm A}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\src}[1]{\texttt{#1}}
+\urlstyle{same}
+\setlength{\parindent}{\Lang{1.25em}{2em}}
+\setlength{\parskip}{\Lang{1pt}{1.5pt}}
+\setlength{\emergencystretch}{2em}
+\linespread{\Lang{1.0}{1.11}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape\Lang{Tie-breaking in cumulative subtraction games}{累积减法博弈中的平局规则与收益差}}
+\fancyhead[R]{\small\Lang{Jiacong Liang}{梁家聪}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\Large\bfseries\Lang{A sharp bound on tie-breaking discrepancies\\[3pt] in cumulative subtraction games}{累积减法博弈中平局规则所致收益差的精确上界}\par}
+\vspace{9pt}
+{\large\Lang{Jiacong Liang\enspace(梁家聪)}{梁家聪\enspace (Jiacong Liang)}\par}
+\vspace{4pt}
+{\small\Lang{Manuscript v1.1, 2 December 2026}{研究稿 v1.1，2026 年 12 月 2 日}\par}
+\end{center}
+
+\begin{abstract}
+\Lang{Two players take turns removing stones from a heap and keep what they take. How much can their payoffs change if they break ties differently? For any nonempty set \(S\) of positive moves, we prove that the difference for either player is at most \(\min S-\gcd S\), uniformly in the heap size and in the choices among own-payoff maximizers. The bound is sharp for primitive three-action sets of every minimum \(a\ge2\). For \(S=\{a,b,a+b\}\) with \(a<b<2a\), we determine the first heap where friendly and antagonistic play differ, the entire first interval of disagreement, and both payoff pairs throughout it. The first heap is \(a+4b\). These results establish Conjecture~17 of Bhagat, Kulkarni, Larsson and Murali and settle their Conjecture~14 for \(1<b/a<2\) and for integer ratios. A comparison with the zero-sum value answers the fixed-set boundedness question of Larsson, Meir and Zick. The proofs are formalized in Lean~4.}
+{双方轮流从一堆石子中取子，各自以取到的总数为收益。当几步走法给自己带来相同收益时，平局规则会给任一方的最终收益带来多大差异？设可取数构成非空正整数集 \(S\)，它可以是无限集。本文证明，对任意堆大小和任意最优走法之间的选择，每一方的收益差都至多为 \(\min S-\gcd S\)。对每个 \(a\ge2\)，都存在最小可取数为 \(a\)、最大公约数为 1 的三动作游戏恰好达到上界。对 \(S=\{a,b,a+b\}\) 且 \(a<b<2a\)，本文给出友好与对抗规则首次分歧的堆大小 \(a+4b\)，以及整个首个分歧区间和其中的收益。由此证明 Bhagat 等人的猜想 17，并解决了猜想 14 中 \(1<b/a<2\) 和整数比值两种情形。另一个关于零和价值的界回答了 Larsson、Meir 和 Zick 对固定动作集提出的有界性问题。上述证明均以 Lean~4 形式化。}
+\end{abstract}
+\noindent{\small\textbf{\Lang{Keywords}{关键词}}\quad\Lang{combinatorial games, subtraction games, tie-breaking, subgame-perfect equilibrium}{组合博弈，减法博弈，平局规则，子博弈精炼均衡}\par}
+\noindent{\small\textbf{MSC 2020}\quad 91A46, 91A10.\par}
+
+\section{\Lang{The game and the questions}{模型与问题来源}}
+\Lang{Let \(S\) be a nonempty set of positive integers and \(h\) a nonnegative heap size. A move removes \(s\in S\) with \(s\le h\). Each player keeps the stones they remove. The game ends when the heap is smaller than \(m=\min S\). Write a payoff as \((x,y)\) in the order mover, opponent. If the continuation after a move \(s\) has payoff \((u,v)\) in its own turn order, the offer at the parent is}
+{设 \(S\) 是非空正整数集，初始有 \(h\ge0\) 颗石子。每步可以取走 \(s\in S\) 颗，条件是 \(s\le h\)，取走的石子归行动者。当余量小于 \(m=\min S\) 时终局。收益对 \((x,y)\) 依次表示当前行动者和对手的总收益。走 \(s\) 后，若子局面中按新的行动次序计算的收益为 \((u,v)\)，则这一步在原局面给出的收益为}
+\begin{equation} T_s(u,v)=(s+v,u). \label{eq:offer}\end{equation}
+\Lang{Each mover maximizes the first coordinate. A friendly mover (\(\F\)) breaks a tie by maximizing the second coordinate, an antagonistic mover (\(\A\)) by minimizing it. Both players' conventions persist when they exchange roles. Write \(\OO(h)\) for all payoffs attainable by backward induction if ties in own payoff may be broken arbitrarily at each history. This includes all four ordered pairs of conventions.}
+{行动者首先最大化第一坐标。当第一坐标相等时，友好规则 \(\F\) 选择对手收益较大的走法，对抗规则 \(\A\) 选择对手收益较小的走法。同一玩家在整局中沿用自己的规则。若允许在每段历史上从给自己同等最优收益的走法中任意选择，记所有可由逆向归纳得到的收益对为 \(\OO(h)\)。两位玩家各选 \(\F\) 或 \(\A\) 所给出的四种组合均在其中。}
+
+\Lang{Cohensius et al.~\cite{cohensius} studied optimal play for the zero-sum score. Larsson, Meir and Zick~\cite[Observation~7]{larsson} asked how far self-interest payoffs can depart from that score. Bhagat et al.~\cite[Conjectures~14 and~17, Problem~1]{bhagat} asked about the first disagreement for additive sets, boundedness across conventions, and growth with the largest move. We retain their payoff model and distinguish fixed-set bounds from the extremal problem over different sets.}
+{Cohensius 等人研究了以双方分差为目标的零和游戏~\cite{cohensius}。Larsson、Meir 和 Zick 在观察 7 中询问，自利游戏产生的分差可以偏离零和价值多远~\cite{larsson}。Bhagat 等人随后就加法型动作集的首次分歧、固定动作集时差异是否有界，以及差异如何随最大可取数增长提出了猜想 14、猜想 17 和问题 1~\cite{bhagat}。本文沿用其收益模型，分别研究固定动作集与改变动作集两种情形。}
+
+% The following section continues in normal article flow.
+\section{\Lang{Reachable remainders bound equilibrium payoffs}{用可达终局余量控制均衡收益}}
+\Lang{Let \(\RR(h)\) consist of the numbers of stones left after all possible completed legal plays from \(h\). Write \(L_h=\min\RR(h)\) and \(U_h=\max\RR(h)\). These extrema include paths on which a player makes a suboptimal move. This matters when two equilibrium strategies are combined. A play ending at \(r\) has total payoff \(h-r\).}
+{从 \(h\) 开始，沿任意合法走法一直走到终局，所有可能余量组成集合 \(\RR(h)\)。记 \(L_h=\min\RR(h)\)、\(U_h=\max\RR(h)\)。这里计入行动者采取次优走法时产生的余量，因为把两个均衡的策略交叉组合后也可能出现这类路径。余下 \(r\) 颗的终局中，两方收益之和为 \(h-r\)。}
+
+\Lang{Fix \(T=\max\{h,m\}\). Replacing \(S\) by \(S\cap\{1,\ldots,T\}\) preserves every legal move at every node reachable from \(h\), hence all outcomes and remainders. The finite set contains \(m\), and each of its moves is divisible by \(\gcd S\). This also handles \(h<m\). An empty ruleset gives \((0,0)\) at all heaps.}
+{固定 \(T=\max\{h,m\}\)，以 \(S\cap\{1,\ldots,T\}\) 代替 \(S\)。从 \(h\) 可达的每个局面都有完全相同的合法走法，因此所有收益和终局余量都相同。这个有限集包含 \(m\)，且每个可取数都能被 \(\gcd S\) 整除。此论证也适用于 \(h<m\)。若动作集为空，则所有堆的收益均为 \((0,0)\)。}
+
+\begin{lem}\label{lem:cross}
+\Lang{For \(p,q\in\OO(h)\) there is an \(r\in\RR(h)\) such that \(p_1+q_2+r\ge h\).}
+{任取 \(p,q\in\OO(h)\)，存在 \(r\in\RR(h)\) 使 \(p_1+q_2+r\ge h\)。}
+\end{lem}
+\begin{proof}
+\Lang{At a terminal heap take \(r=h\). Otherwise choose a move \(s\) selected by the backward induction giving \(q\). Write \(p',q'\) for the two prescribed continuations after this same move. Optimality at the root giving \(p\) yields \(p_1\ge s+p'_2\), and the actual move giving \(q\) yields \(q_2=q'_1\). Apply induction at \(h-s\) to the ordered pair \(q',p'\). It gives a reachable \(r\) with \(q'_1+p'_2+r\ge h-s\). Prepending \(s\) makes \(r\) reachable from \(h\) and gives the inequality.}
+{若已终局，取 \(r=h\)。否则，取产生 \(q\) 的逆向归纳所选的走法 \(s\)。在同一走法 \(s\) 之后，记产生 \(p,q\) 的两套策略所规定的后续收益分别为 \(p',q'\)。产生 \(p\) 的行动者可以改选 \(s\)，故 \(p_1\ge s+p'_2\)。产生 \(q\) 时实际选了 \(s\)，故 \(q_2=q'_1\)。在大小为 \(h-s\) 的子局面对有序对 \(q',p'\) 使用归纳假设，得到可达余量 \(r\)，满足 \(q'_1+p'_2+r\ge h-s\)。在这条路径前加上走法 \(s\)，即可从 \(h\) 到达同一余量，所需不等式随即成立。}
+\end{proof}
+
+\begin{thm}\label{thm:bound}
+\Lang{Let \(d=\gcd S\). For every \(h\) and all \(p,q\in\OO(h)\),}
+{设 \(d=\gcd S\)。对任意 \(h\) 和任意 \(p,q\in\OO(h)\)，有}
+\[
+  \norm{p-q}\le U_h-L_h\le m-d .
+\]
+\end{thm}
+\begin{proof}
+\Lang{A realized payoff has sum at most \(h-L_h\). Lemma~\ref{lem:cross} gives both \(q_1+p_2\ge h-U_h\) and \(p_1+q_2\ge h-U_h\). In particular,}
+{实际发生的终局收益之和至多为 \(h-L_h\)。交换次序两次使用引理~\ref{lem:cross}，有 \(q_1+p_2\ge h-U_h\) 和 \(p_1+q_2\ge h-U_h\)。特别地，}
+\[
+ p_1-q_1=(p_1+p_2)-(q_1+p_2)\le U_h-L_h .
+\]
+\Lang{Subtract the other crossed sum for the second coordinate, and interchange \(p\) and \(q\) for the reverse inequalities. All terminal remainders lie in \([0,m-1]\) and are congruent to \(h\bmod d\). Thus \(U_h-L_h\) is a multiple of \(d\) smaller than \(m\). Since \(d\mid m\), it is at most \(m-d\).}
+{用另一个交叉和作差就得到第二坐标的不等式，再互换 \(p,q\) 就得到反向不等式。每个终局余量都在 \([0,m-1]\) 内，且模 \(d\) 与 \(h\) 同余。于是 \(U_h-L_h\) 是严格小于 \(m\) 的 \(d\) 的倍数。由 \(d\mid m\)，它至多为 \(m-d\)。}
+\end{proof}
+
+\Lang{In particular, Conjecture~17 of~\cite{bhagat} holds for all four fixed conventions, even when their outcomes are ordered differently in the two coordinates. If \(m\) divides every move, then \(d=m\), and all optimal tie choices give the same payoff pair at every heap. More locally, a single reachable remainder at a particular heap suffices for uniqueness there.}
+{由此，文献~\cite{bhagat} 的猜想 17 对四种固定规则成立，也允许两方收益向相反方向变化。若 \(m\) 整除每个可取数，则 \(d=m\)，每个堆大小的所有最优平局选择都产生同一收益对。对特定的堆，仅需它的可达终局余量唯一，就足以推出该堆的均衡收益唯一。}
+
+\Lang{The crossed inequality also follows directly from the Nash best-response conditions. Combine the first player's strategy from the profile giving \(q\) with the second player's strategy from the profile giving \(p\). At that crossed profile the first player receives at most \(p_1\), and the second at most \(q_2\). The sum is at least \(h-U_h\). The inductive argument above additionally identifies a reachable remainder and uses only the recurrence~\eqref{eq:offer}.}
+{交叉不等式也可直接从纳什均衡的最优回应条件看出。将产生 \(q\) 的先手策略与产生 \(p\) 的后手策略组合。新组合中的先手至多得到 \(p_1\)，后手至多得到 \(q_2\)，而收益之和至少为 \(h-U_h\)。上面的归纳证明进一步给出了一个可达余量，仅用到了递推式~\eqref{eq:offer}。}
+
+% The following section continues in normal article flow.
+\section{\Lang{The first disagreement in an additive game}{加法型三动作游戏的首次分歧}}
+\begin{thm}\label{thm:band}
+\Lang{Let \(S=\{a,b,c\}\), where \(a<b<2a\) and \(c=a+b\). The first heap where \(\F\F\) and \(\A\A\) give different outcomes is \(h_0=a+4b\). On the whole interval \(h_0\le h<3c\), the payoffs for a friendly and an antagonistic mover, respectively, are}
+{设 \(S=\{a,b,c\}\)，其中 \(a<b<2a\)、\(c=a+b\)。两人都友好与两人都对抗这两种规则首次给出不同收益的堆大小为 \(h_0=a+4b\)。在整个区间 \(h_0\le h<3c\) 内，先手采用友好规则或对抗规则时的收益对依次为}
+\[
+ (a+2b,\,2b),\qquad (a+2b,\,c).
+\]
+\Lang{These values are independent of the other player's convention. All four conventions agree below \(h_0\).}
+{这两个收益对均与后手采用哪种规则无关。在 \(h_0\) 之前，四种规则组合给出相同的收益对。}
+\end{thm}
+\begin{proof}
+\Lang{For \(0\le t<c\), let \(k(t)\) be the largest member of \(\{0,a,b\}\) not exceeding \(t\). The payoff at \(h=t<c\) is \((k(t),0)\). If \(b\le t<c\), taking \(b\) ends play, while taking \(a\) allows at most one reply since \(t-a<b<2a\). The remaining cases have at most one legal move and \(t<2a\).}
+{当 \(0\le t<c\) 时，令 \(k(t)\) 为 \(\{0,a,b\}\) 中不超过 \(t\) 的最大数。对 \(h=t<c\)，收益为 \((k(t),0)\)。当 \(b\le t<c\) 时，取 \(b\) 会立即结束游戏。若取 \(a\)，因 \(t-a<b<2a\)，对手至多再走一步。其余情形至多只有一种合法走法，且 \(t<2a\)。}
+
+\Lang{At \(h=c+t\), the payoff is \((c,k(t))\). Taking \(c\) gives this pair. For a smaller move \(s=a\) or \(b\), a child below \(c\) yields own total \(s<c\). Otherwise the child is \(c+(t-s)\). Induction on \(h\) gives own total \(s+k(t-s)\). For \(s=a\) we have \(t-a<b\), hence the total is at most \(2a<c\). For \(s=b\) we have \(t-b<a\), hence the total is \(b<c\).}
+{对 \(h=c+t\)，收益为 \((c,k(t))\)，取 \(c\) 即可实现。若改取 \(s=a\) 或 \(b\)，且子局面小于 \(c\)，行动者总共只能得到 \(s<c\)。否则子局面为 \(c+(t-s)\)，对堆大小作归纳可知行动者总共得到 \(s+k(t-s)\)。若 \(s=a\)，由 \(t-a<b\) 得收益至多为 \(2a<c\)。若 \(s=b\)，由 \(t-b<a\) 得收益为 \(b<c\)。}
+
+\Lang{For \(h=2c+t\), the recurrence gives the following table. The last two columns record the other player's payoff according to the mover's convention.}
+{对 \(h=2c+t\)，收益如下表。最后两列分别给出先手选友好或对抗规则时后手得到的收益。}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccc@{}}\toprule
+\Lang{Range of \(t\)}{\(t\) 的范围}&\Lang{Mover}{先手}&\Lang{Other under \(\F\)}{\(\F\) 下后手}&\Lang{Other under \(\A\)}{\(\A\) 下后手}\\\midrule
+\(0\le t<b-a\)       &\(c\)&\(c\)&\(c\)\\
+\(b-a\le t<a\)       &\(2b\)&\(c\)&\(c\)\\
+\(a\le t<b\)         &\(c+a\)&\(c\)&\(c\)\\
+\(b\le t<2b-a\)      &\(c+b\)&\(c\)&\(c\)\\
+\(2b-a\le t<c\)      &\(c+b\)&\(2b\)&\(c\)\\\bottomrule
+\end{tabular}
+\end{center}
+\Lang{To verify the rows in order, move \(c\) offers \((c+k(t),c)\). For \(t<b\), move \(a\) gives the same pair. When \(t<a\) its child is \(c+b+t\), and otherwise its child is \(2c+(t-a)\) with \(t-a<b-a\). Move \(b\) gives \((b+k(a+t),c)\). Comparing the first coordinates gives the first three rows, using \(2b>c\) and \(c+a>2b\).}
+{按行验证。取 \(c\) 给出 \((c+k(t),c)\)。若 \(t<b\)，取 \(a\) 也给出这一对收益。当 \(t<a\) 时其子局面为 \(c+b+t\)，否则为 \(2c+(t-a)\)，且 \(t-a<b-a\)。取 \(b\) 给出 \((b+k(a+t),c)\)。比较第一坐标，并用 \(2b>c\)、\(c+a>2b\)，即得前三行。}
+
+\Lang{For \(b\le t<c\), taking \(a\) gives own total \(a+c\) since \(t-a<b\). Both \(b\) and \(c\) give the larger own total \(b+c\). After \(b\), the child is \(2c+(t-b)\) with \(t-b<a\), so its mover gets \(c\) if \(t<2b-a\), and \(2b\) otherwise. After \(c\), the other player gets \(c\) throughout. This proves the last two rows. The last row starts at \(2c+2b-a=a+4b\), and \(2b>c\).}
+{若 \(b\le t<c\)，由 \(t-a<b\) 可知，取 \(a\) 时先手收益为 \(a+c\)。取 \(b\) 和取 \(c\) 都能得到更大的 \(b+c\)。取 \(b\) 后的子局面为 \(2c+(t-b)\)，其中 \(t-b<a\)，故对手在 \(t<2b-a\) 时得到 \(c\)，在其余情形得到 \(2b\)。取 \(c\) 则始终给对手留下 \(c\)。这就证明了后两行。最后一行从 \(2c+2b-a=a+4b\) 开始，且 \(2b>c\)。}
+\Lang{At \(h=3c\) the three offers have first coordinates \(a+c,b+c,2c\). Taking \(c\) uniquely maximizes the mover's payoff and gives \((2c,c)\) under every convention.}
+{在 \(h=3c\) 处，三种走法的第一坐标分别为 \(a+c,b+c,2c\)。取 \(c\) 是唯一最优走法，所有规则重新得到相同收益 \((2c,c)\)。}
+\end{proof}
+
+% The following section continues in normal article flow.
+\section{\Lang{Equality and growth with the largest move}{上界的取等构造与增长阶}}
+\begin{cor}\label{cor:sharp}
+\Lang{For every \(a\ge2\) and every divisor \(d\) of \(a\) with \(1\le d<a\), there is a three-action game with minimum \(a\) and gcd \(d\) whose friendly and antagonistic payoffs have distance \(a-d\).}
+{给定 \(a\ge2\) 和 \(a\) 的任意正因子 \(d<a\)，存在一个最小可取数为 \(a\)、最大公约数为 \(d\) 的三动作游戏，使两人都友好与两人都对抗时的收益距离恰为 \(a-d\)。}
+\end{cor}
+\begin{proof}
+\Lang{Choose \(b=2a-d\) and \(c=a+b\). Then \(a<b<2a\), and \(\gcd(a,b,c)=\gcd(a,d)=d\). At \(h=a+4b\), Theorem~\ref{thm:band} gives a difference of \(2b-c=b-a=a-d\) in the second coordinate and zero in the first. In the case \(d=1\), varying \(a\) gives distinct primitive triples.}
+{取 \(b=2a-d\)、\(c=a+b\)。此时 \(a<b<2a\)，且 \(\gcd(a,b,c)=\gcd(a,d)=d\)。在 \(h=a+4b\) 处，由定理~\ref{thm:band} 可知，第二坐标之差为 \(2b-c=b-a=a-d\)，第一坐标相同。特别地，取 \(d=1\) 并改变 \(a\)，得到互不相同且最大公约数均为 1 的三元组。}
+\end{proof}
+
+\Lang{For example, take \(a=4,b=7,c=11\). At \(h=32\), all children are below the first discrepancy. Their payoffs and the resulting root offers can therefore be read directly from the same table for both conventions.}
+{以 \(a=4,b=7,c=11\) 为例。在 \(h=32\) 时，全部子局面都小于首次分歧的堆大小，因而对两种规则可以直接用同一张表算出每步的收益。}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}r r c c@{}}\toprule
+\Lang{Move}{取子数}&\Lang{Child heap}{剩余堆}&\Lang{Child payoff}{子局面收益}&\Lang{Root offer}{原局面收益}\\\midrule
+4&28&\((15,11)\)&\((15,15)\)\\
+7&25&\((14,11)\)&\((18,14)\)\\
+11&21&\((11,7)\)&\((18,11)\)\\\bottomrule
+\end{tabular}
+\end{center}
+\Lang{The mover can secure 18 stones in two ways. Choosing 7 gives the opponent 14 and exhausts the heap. Choosing 11 gives the opponent 11 and leaves 3 stones. Thus all three stones of possible terminal slack become an actual change in the other player's payoff.}
+{先手有两种取得 18 颗的走法。取 7 会使后手得到 14 颗，整堆恰好取完。取 11 则使后手得到 11 颗，余下 3 颗。终局余量允许的 3 颗差距在这里全部体现为后手收益的变化。}
+
+\Lang{To address Problem~1 of~\cite{bhagat}, let \(D(M)\) be the supremum of \(\norm{p-q}\) over all \(S\) with \(\max S=M\) and all heaps, where \(p,q\) are the \(\F\F,\A\A\) payoffs. The values are integers and bounded by Theorem~\ref{thm:bound}, so this supremum is attained.}
+{针对文献~\cite{bhagat} 的问题 1，令 \(D(M)\) 为遍历所有满足 \(\max S=M\) 的动作集和所有堆大小后，两人都友好与两人都对抗所得收益距离的上确界。由定理~\ref{thm:bound}，这些距离为有界非负整数，因此上确界可以取到。}
+\begin{cor}\label{cor:order}
+\Lang{For every \(M\ge7\),}
+{对每个 \(M\ge7\)，有}
+\[
+ M-2\lfloor M/3\rfloor-2\ \le\ D(M)\ \le\ M-1 .
+\]
+\Lang{In particular \(D(M)=\Theta(M)\).}
+{因此 \(D(M)=\Theta(M)\)。}
+\end{cor}
+\begin{proof}
+\Lang{Put \(a=\lfloor M/3\rfloor+1\), \(b=M-a\). For \(M\ge7\) we have \(0<a<b<2a\). Apply Theorem~\ref{thm:band} with \(c=M\). The realized gap is \(b-a=M-2\lfloor M/3\rfloor-2\), which is at least \(M/3-2\). The upper bound follows from \(m-d\le M-1\).}
+{取 \(a=\lfloor M/3\rfloor+1\)、\(b=M-a\)。当 \(M\ge7\) 时有 \(0<a<b<2a\)。令 \(c=M\) 并应用定理~\ref{thm:band}，实际得到的距离为 \(b-a=M-2\lfloor M/3\rfloor-2\)，至少为 \(M/3-2\)。上界来自 \(m-d\le M-1\)。}
+\end{proof}
+\Lang{The exact value of \(D(M)\) is a finer extremal question. For integer ratios \(b/a\), the three moves \(a,b,a+b\) are all multiples of \(a\). Theorem~\ref{thm:bound} therefore also proves the entire no-disagreement implication in Conjecture~14. Our analysis leaves nonintegral ratios \(b/a>2\) open.}
+{确定每个 \(M\) 对应的精确值 \(D(M)\) 是更细的极值问题。若 \(b/a\) 为整数，则 \(a,b,a+b\) 都是 \(a\) 的倍数，定理~\ref{thm:bound} 还证明了猜想 14 的整个整数比值分支，在所有堆大小下收益均一致。该猜想中本文尚未处理的是 \(b/a>2\) 的非整数比值。}
+
+% The following section continues in normal article flow.
+\section{\Lang{Comparison with zero-sum scoring}{与零和分差的比较}}
+\Lang{Let \(z(h)\) be the optimal score difference when the mover maximizes the difference between the two players' totals. It vanishes at a terminal heap and otherwise satisfies \(z(h)=\max_{s\in S,\,s\le h}(s-z(h-s))\)~\cite{cohensius}.}
+{设 \(z(h)\) 为以双方总收益之差为目标的零和游戏价值。终局时 \(z(h)=0\)，其余局面满足 \(z(h)=\max_{s\in S,\,s\le h}(s-z(h-s))\)~\cite{cohensius}。}
+\begin{thm}\label{thm:score}
+\Lang{If \((x,y)\in\OO(h)\) ends with \(r=h-x-y\) stones, then}
+{设 \((x,y)\in\OO(h)\)，实际终局余量为 \(r=h-x-y\)。则}
+\[
+ \abs{x-y-z(h)}\le U_h-r .
+\]
+\Lang{For \(b=2a-1,\ c=a+b,\ h=a+4b,\ a\ge2\), we have \(z(h)=b\). The friendly margin differs from this value by \(a-1\).}
+{取 \(a\ge2\)、\(b=2a-1\)、\(c=a+b\)、\(h=a+4b\)，则 \(z(h)=b\)，友好规则下的分差恰好偏离此值 \(a-1\)。}
+\end{thm}
+\begin{proof}
+\Lang{Fix an upper bound \(B\) on reachable remainders. It also bounds the remainders of every child. We show by induction that}
+{取一个可达终局余量的上界 \(B\)，它也界住每个子局面的可达余量。对堆大小作归纳，证明}
+\[
+ h+z(h)\le 2x+B,\qquad h-z(h)\le 2y+B.
+\]
+\Lang{At a terminal heap \(h\le B\). For the first inequality choose a zero-sum maximizing move \(t\). If its self-interest continuation is \((u,v)\), then \(x\ge t+v\). Add \(2t\) to the second induction inequality for this child and use \(z(h)=t-z(h-t)\). For the second inequality choose the move \(s\) giving the realized self-interest outcome. Its child's mover gets \(y\). Now \(z(h)\ge s-z(h-s)\), so \(h-z(h)\le h-s+z(h-s)\le 2y+B\). Substitute \(h=x+y+r\) and take \(B=U_h\).}
+{终局时 \(h\le B\)，结论成立。对于第一个不等式，取零和游戏的一个最优动作 \(t\)。若该步的自利子局面收益为 \((u,v)\)，则 \(x\ge t+v\)。给该子局面的第二个归纳不等式两边加上 \(2t\)，再用 \(z(h)=t-z(h-t)\) 即得所求。对于第二个不等式，取产生实际自利结果的动作 \(s\)。子局面的行动者取得 \(y\)，且 \(z(h)\ge s-z(h-s)\)，所以 \(h-z(h)\le h-s+z(h-s)\le 2y+B\)。代入 \(h=x+y+r\) 并取 \(B=U_h\) 即可。}
+
+\Lang{In the stated family, Theorem~\ref{thm:band} gives antagonistic residual \(a-1\), the largest possible. Its margin is therefore exactly \(z(h)=(a+2b)-(a+b)=b\). The friendly margin is \(a\). This proves fixed-set boundedness from Observation~7 of~\cite{larsson} and gives an unbounded family of friendly discrepancies even with gcd one.}
+{在所述构造中，由定理~\ref{thm:band}，对抗规则余下 \(a-1\) 颗，已是最大可能余量。因此它的分差恰为 \(z(h)=(a+2b)-(a+b)=b\)，友好规则的分差则为 \(a\)。这回答了文献~\cite{larsson} 观察 7 的固定动作集有界性问题，也说明只考虑最大公约数为 1 的动作集，友好规则与零和价值的偏差仍可任意大。}
+\end{proof}
+
+\section{\Lang{Formal verification}{形式化验证}}
+\Lang{The accompanying Lean~4.19.0 project uses only the standard library. \src{finite\_restriction} identifies all outcomes of an arbitrary move set with those of its finite truncation. \src{Outcome} permits arbitrary optimal tie choices. \src{evaluate\_outcome} proves that all four executable recurrences realize such outcomes. The interval table is proved for symbolic \(a,b,h\) by strong induction and linear integer arithmetic. The declarations \src{range\_bound}, \src{residue\_width}, \src{strip\_correct}, \src{return\_at}, \src{attains}, \src{zero\_error} and \src{sharp\_zero} give the main results. An independent Python calculation checked 397,215 set/heap pairs for all four conventions and checked the interval table on a further grid of 780 additive triples.}
+{随文的 Lean~4.19.0 工程仅依赖标准库。\src{finite\_restriction} 证明任意动作集与其有限截断在给定堆上的全部均衡收益相同。\src{Outcome} 允许任意最优平局选择。\src{evaluate\_outcome} 证明四种可执行递推均实现此模型。符号参数 \(a,b,h\) 的区间表通过强归纳和线性整数算术证明。主要定理对应 \src{range\_bound}、\src{residue\_width}、\src{strip\_correct}、\src{return\_at}、\src{attains}、\src{zero\_error} 和 \src{sharp\_zero}。独立的 Python 程序以全部四种规则复算了 397,215 个动作集与堆大小的组合，并在另一个涵盖 780 个加法型三元组的网格上核对了区间表。}
+
+\smallskip\noindent\textbf{\Lang{AI assistance.}{AI 使用说明。}}
+\Lang{OpenAI Codex was used for problem selection, literature search, deriving proofs, writing and running the verification code, and drafting both language versions.}
+{本研究使用 OpenAI Codex 进行选题、文献检索、证明推导、验证程序的编写与运行，以及中英文稿件的起草。}
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{bhagat} A. Bhagat, T. Kulkarni, U. Larsson and D. Murali.
+Tie-breaking in self interest cumulative subtraction games.
+\href{https://arxiv.org/abs/2510.24280v2}{arXiv:2510.24280v2}, 2025, revised 2026.
+\bibitem{cohensius} G. Cohensius, U. Larsson, R. Meir and D. Wahlstedt.
+Cumulative subtraction games. \emph{Electronic Journal of Combinatorics} \textbf{26}(4), P4.52 (2019).
+\href{https://doi.org/10.37236/7904}{doi:10.37236/7904}.
+\bibitem{larsson} U. Larsson, R. Meir and Y. Zick.
+Cumulative games: Who is the current player?
+\href{https://arxiv.org/abs/2005.06326v2}{arXiv:2005.06326v2}, 2020, revised 2025.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,6 @@
+[
+  {"args":["lake","build"]},
+  {"args":["lake","env","lean","--trust=0","-DwarningAsError=true","Audit.lean"]},
+  {"args":["python","verify.py"]},
+  {"args":["python","check_all_ties.py"]}
+]

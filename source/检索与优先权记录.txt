@@ -1,0 +1,53 @@
+梁家聪（Jiacong Liang）  |  累积减法博弈  |  版本 1.1
+公开文献核对日期：2026 年 12 月 2 日（上海）
+
+本次复核注意到原论文第 1 节将动作集写为 S ⊂ ℕ，猜想 17 写为“任意 S”。v1.1 在正文和 Lean 均补上了有限堆截断定理，涵盖无限动作集。原版本归档的 SHA-256 为 71c504511310e99d907d5d88fca447f0c95ddcb92e52378fc0565247b2a4675b。
+
+选题时比较的三个入口
+
+组合博弈。Bhagat、Kulkarni、Larsson、Murali 的模型已有清楚的定义、算例和编号猜想。普通玩法的三动作减法博弈另有 2026 年的周期性分类和 Lean 附件。本文选择自利取子规则下的收益差，问题来自原作者，证明和界的取等性才是本稿研究的对象。
+https://arxiv.org/html/2510.24280v2
+https://arxiv.org/abs/2609.05358v2
+
+编码理论。Weindel 与 Heckel 在删除纠错码上用语言模型进行搜索，证明了一项搜索所重获的单删除构造与 Varshamov–Tenengolts 码相同，并报告了其他参数上的构造。这类工作需要逐参数与最佳构造表比对。此方向在本项目中只作初筛。
+https://arxiv.org/abs/2504.00613
+
+数值半群。Feihu Liu 已对若干几乎等差生成族的商给出 Apéry 集计算或 Frobenius 数公式，并部分回答了先前的公开问题。本项目没有把这些已知公式列为新成果。
+https://arxiv.org/abs/2312.06096
+
+最接近的既有工作
+
+1. Bhagat 等，arXiv:2510.24280v2。逐项核对定义 2、猜想 14、猜想 17、问题 1 和参考文献 [12]。作者在猜想 14 中已经预测首次分歧位置。本文给出 1 < b/a < 2 时的证明、完整首个分歧区间和实际收益，并证明整数比值时所有规则在所有堆一致。一般非整数 b/a > 2 的首处分歧公式仍超出本文结论。猜想 17 已有清晰的有界性表述，本文证明更强的可达余量界并构造取等族。原文 [12] 把 Kulkarni 与 Larsson 的相关工作列为在写，题为 “Discrepancies in various 2-player self-interest cumulative subtraction games”。定向检索中未定位到这项工作的可核验公开全文，无法判断其未公开内容。
+https://arxiv.org/html/2510.24280v2
+
+2. Larsson、Meir、Zick，arXiv:2005.06326v2，第 9 节观察 7。作者比较自利规则下的分差与零和价值，报告了有限例子，并询问固定动作集时的差距是否有界。本文的余量修正上界回答此问题。原有有限例子按比例放大，本来就能产生大差距；本文还给出最大公约数为 1 的三元组上达到上界的构造。
+https://arxiv.org/abs/2005.06326v2
+
+3. Cohensius、Larsson、Meir、Wahlstedt，Electronic Journal of Combinatorics 26(4), P4.52 (2019)。该文建立零和分差的递推与最终周期性。本稿使用其递推定义比较对象，未使用周期性作为证明前提。
+https://doi.org/10.37236/7904
+
+4. trureturing 已公开一个针对 Bhagat 等人猜想 4 的 Lean 反例。该问题询问友好规则是否逐坐标占优，其结论有方向性。本稿研究两种收益之间可相差多少，给出绝对值上界。上述反例的发现归属原记录。MathDB 对猜想 14 的页面在检索时列为 0 个已发布解答；该条目只能提供线索。
+https://www.trureturing.org/research/bhagat-kulkarni-larsson-murali-conjecture-4-refutation/
+https://mathdb.com/p/371183/the-additive-three-action-friendly-versus-antagonistic-discr
+
+覆盖与局限
+
+查阅了 arXiv 版本记录和正文、期刊出版页，以及公开研究与形式证明索引。用 OpenAlex 的 DOI 检索和引用关系交叉核对，并以题名在 Crossref 检索期刊记录。目标工作在 OpenAlex 的记录为 W7102410915 和 W3024317532。检索既按题名与作者，也按模型、猜想号和等价表述进行。2026 年的 Partizan Subtraction with Full and Truncated Support 讨论不同玩家的动作集与胜负，不是本稿的收益模型。
+https://openalex.org/W7102410915
+https://openalex.org/W3024317532
+https://arxiv.org/abs/2607.27989
+
+可复用的检索词包括 “self interest cumulative subtraction” 与 “Conjecture 17 / Conjecture 14 / bounded discrepancies / terminal remainder / first discrepancy / additive”；“zero-sum self-interest subtraction” 与 “Observation 7 / bounded outcome discrepancy”；Kulkarni 与 Larsson 在写稿件的完整题名，以及中文表述“累积减法博弈、平局规则、收益差、有界”。本次公开检索未发现给出本文精确上界、取等族或该非整数区间完整证明的在先公开文本。索引遗漏、异名表述、近期尚未收录的成果和未公开研究仍可能存在。一般博弈论的最优回应原理与原作者已陈述的猜想属于既有知识。
+
+署名、留证和学术优先权
+
+中英文论文列梁家聪 / Jiacong Liang 为署名，AI 参与范围在论文末尾列出。个人身份、作者对内容的了解、实质贡献与投稿责任由本人核实。公开版本可在经本人核对后关联本人的 ORCID。论文日期和本地 SHA-256 清单可标识这一版内容，第三方可以利用清单检验拿到的文件是否相同。
+
+要建立可公开引用的首次披露记录，可按目标期刊的预印本与 AI 使用政策，在本人的记录下公开同一版本的 PDF、Lean 源码及摘要清单，并保留平台记录、版本 DOI 和上传时间。Zenodo 将上传日期另行保存，其手填出版日期可以与上传日期不同，预留的 DOI 在发布后才注册。若另有第三方加盖于摘要的时间凭证，它回答“这组字节何时已存在”，身份与公开披露另需证据。
+https://help.zenodo.org/docs/deposit/create-new-upload/
+https://help.zenodo.org/docs/deposit/describe-records/publication-date/
+https://www.rfc-editor.org/info/rfc3161/
+
+在先公开记录可支持提出优先权或更正引文的请求。出现争议时应对照双方最早公开版本中的假设、定理和证明，附上可核验的记录交有关编辑核查。后发布者可能独立获得相同定理。数学概念本身不在著作权的排他保护范围内；符合当地法律保护条件的论文表达可另作判断。时间证据不会自动推翻真实的在先公开成果，也不会授予禁止他人独立研究或发表的权利。
+https://euromathsoc.org/code-of-practice
+https://www.wipo.int/en/web/copyright/protection
